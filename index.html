@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>小丸子的數獨繪本手帳 | 四年級益智挑戰</title>
+  <!-- 引入 Google Fonts: Noto Sans TC (嚴格禁用標楷體) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- 引入 Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 引入 Lucide Icons 圖示庫 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FDFBF7',       // 溫潤米白手帳紙
+            cream: '#F5EFE6',       // 奶油底色
+            cocoa: '#4A3B32',       // 深可可手寫墨水色
+            cocoaLight: '#7D6B5D',  // 淺可可輔助字色
+            matcha: '#88B04B',      // 抹茶綠
+            matchaLight: '#EBF3DF', // 淡抹茶綠
+            sakura: '#F28B82',      // 櫻花粉紅
+            sakuraLight: '#FDECEB', // 淡櫻花粉
+            mustard: '#F4B400',     // 芥末和紙黃
+            mustardLight: '#FEF6DC',// 淡和紙黃
+            skyNote: '#7BAFD4',     // 繪本水藍色
+          },
+          boxShadow: {
+            'techo': '4px 4px 0px rgba(74, 59, 50, 0.15)',
+            'techo-sm': '2px 2px 0px rgba(74, 59, 50, 0.15)',
+            'sticker': '0 4px 10px rgba(74, 59, 50, 0.12)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* 日式手帳方眼紙背景紋理 */
+    body {
+      background-color: #F5EFE6;
+      background-image: 
+        linear-gradient(to right, rgba(74, 59, 50, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(74, 59, 50, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #4A3B32;
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 紙膠帶裝飾效果 */
+    .washi-tape {
+      position: relative;
+    }
+    .washi-tape::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 110px;
+      height: 24px;
+      background-color: rgba(242, 139, 130, 0.55);
+      border-left: 2px dashed rgba(255, 255, 255, 0.6);
+      border-right: 2px dashed rgba(255, 255, 255, 0.6);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      z-index: 10;
+    }
+    .washi-tape-green::before {
+      background-color: rgba(136, 176, 75, 0.55);
+      transform: translateX(-50%) rotate(1.5deg);
+    }
+
+    /* 數獨格子宮格粗線控制 */
+    .sudoku-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .sudoku-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .sudoku-grid-9 {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(0, 1fr));
+    }
+
+    /* 自訂捲軸 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5EFE6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5C7B8;
+      border-radius: 9999px;
+    }
+
+    /* 彈跳動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-mustardLight">
+
+  <!-- 頂部手帳導覽列 -->
+  <header class="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b-2 border-cocoa/15 px-4 py-3">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- 標題 Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-mustard flex items-center justify-center text-white shadow-techo-sm border-2 border-cocoa">
+          <i data-lucide="book-open-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black tracking-wide text-cocoa flex items-center gap-1.5">
+            數獨繪本手帳
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-matchaLight text-matcha border border-matcha/30">四年級篇</span>
+          </h1>
+          <p class="text-xs text-cocoaLight font-medium">動動腦筋，把正確的數字貼進格子裡吧！</p>
+        </div>
+      </div>
+
+      <!-- 頁籤切換與 AI 設定按鈕 -->
+      <div class="flex items-center gap-2">
+        <nav class="flex bg-cream p-1 rounded-2xl border-2 border-cocoa/15">
+          <button id="tab-play" onclick="switchView('play')" class="px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all bg-cocoa text-paper shadow-sm">
+            <i data-lucide="grid" class="w-4 h-4"></i>
+            挑戰數獨
+          </button>
+          <button id="tab-album" onclick="switchView('album')" class="px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all text-cocoaLight hover:text-cocoa">
+            <i data-lucide="sticker" class="w-4 h-4"></i>
+            我的手帳本
+          </button>
+        </nav>
+
+        <!-- AI 小老師設定按鈕 (符合雙模式 API Key 規範) -->
+        <button onclick="openAiSettingsModal()" title="AI 小老師設定" class="p-2 rounded-xl bg-paper border-2 border-cocoa/20 text-cocoa hover:bg-mustardLight transition-colors shadow-techo-sm">
+          <i data-lucide="sparkles" class="w-5 h-5 text-mustard"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主要內容區塊 -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 視圖 1：數獨遊戲區 ==================== -->
+    <section id="view-play" class="space-y-6">
+      
+      <!-- 難度選擇與狀態列卡片 -->
+      <div class="bg-paper rounded-3xl border-2 border-cocoa p-4 sm:p-5 shadow-techo washi-tape">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- 難度選擇按鈕群 -->
+          <div class="space-y-1.5">
+            <span class="text-xs font-bold text-cocoaLight flex items-center gap-1">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i> 選擇適合你的關卡難度：
+            </span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="startNewGame(4)" id="btn-diff-4" class="diff-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 border-cocoa bg-matcha text-white shadow-techo-sm transition-transform active:translate-y-0.5">
+                🌱 暖身 4×4
+              </button>
+              <button onclick="startNewGame(6)" id="btn-diff-6" class="diff-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-mustardLight transition-transform active:translate-y-0.5">
+                🌿 進階 6×6
+              </button>
+              <button onclick="startNewGame(9)" id="btn-diff-9" class="diff-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-sakuraLight transition-transform active:translate-y-0.5">
+                🌳 挑戰 9×9
+              </button>
+            </div>
+          </div>
+
+          <!-- 計時器與重來按鈕 -->
+          <div class="flex items-center justify-between sm:justify-end gap-3 bg-cream px-4 py-2 rounded-2xl border border-cocoa/15">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="clock" class="w-4 h-4 text-sakura"></i>
+              <span id="timer-display" class="font-mono font-black text-lg text-cocoa">00:00</span>
+            </div>
+            <div class="h-5 w-px bg-cocoa/15"></div>
+            <button onclick="confirmRestartGame()" class="text-xs font-bold text-cocoaLight hover:text-sakura flex items-center gap-1 transition-colors">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> 換一題
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 遊戲主舞台：左側棋盤 + 右側繪本數字鍵盤與工具 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- 數獨棋盤容器 (佔 7 欄) -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+          <div class="bg-paper p-3 sm:p-5 rounded-3xl border-2 border-cocoa shadow-techo w-full max-w-[440px]">
+            <!-- 規則小提醒橫幅 -->
+            <div id="rule-banner" class="mb-3 px-3 py-2 rounded-xl bg-mustardLight/80 border border-mustard/40 text-xs font-bold text-cocoa flex items-center gap-2">
+              <span class="text-base">💡</span>
+              <span id="rule-text">規則：每一橫排、每一直排、每個粗線框內，都要填入 1 到 4 不重複的數字！</span>
+            </div>
+
+            <!-- 動態生成的數獨格子網格 -->
+            <div id="sudoku-board" class="w-full aspect-square bg-cocoa border-2 border-cocoa rounded-xl overflow-hidden select-none">
+              <!-- JS 動態渲染 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 操作控制面板 (佔 5 欄) -->
+        <div class="lg:col-span-5 space-y-4">
+          
+          <!-- 小工具列：筆記模式 / 橡皮擦 / 智慧提示 -->
+          <div class="bg-paper p-4 rounded-3xl border-2 border-cocoa shadow-techo space-y-3">
+            <div class="text-xs font-bold text-cocoaLight flex items-center justify-between">
+              <span>✏️ 手帳小工具</span>
+              <span id="hint-counter" class="text-matcha">已使用提示：0 次</span>
+            </div>
+            
+            <div class="grid grid-cols-3 gap-2.5">
+              <!-- 鉛筆草稿筆記模式 -->
+              <button id="btn-note-mode" onclick="toggleNoteMode()" class="flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-skyNote/15 transition-all">
+                <i data-lucide="pencil" class="w-5 h-5 mb-1 text-skyNote"></i>
+                <span class="text-xs font-bold">草稿筆記</span>
+                <span id="note-status-badge" class="text-[10px] px-1.5 rounded bg-cocoa/10 text-cocoaLight mt-0.5">關閉</span>
+              </button>
+
+              <!-- 橡皮擦 -->
+              <button onclick="eraseCell()" class="flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-sakuraLight transition-all active:scale-95">
+                <i data-lucide="eraser" class="w-5 h-5 mb-1 text-sakura"></i>
+                <span class="text-xs font-bold">橡皮擦</span>
+                <span class="text-[10px] text-cocoaLight mt-0.5">清除格子</span>
+              </button>
+
+              <!-- 邏輯提示 -->
+              <button onclick="giveSmartHint()" class="flex flex-col items-center justify-center p-2.5 rounded-2xl border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-mustardLight transition-all active:scale-95">
+                <i data-lucide="lightbulb" class="w-5 h-5 mb-1 text-mustard"></i>
+                <span class="text-xs font-bold">小幫手提示</span>
+                <span class="text-[10px] text-cocoaLight mt-0.5">教我一格</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 數字貼紙按鍵盤 -->
+          <div class="bg-paper p-4 rounded-3xl border-2 border-cocoa shadow-techo space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-cocoaLight">🔢 點選數字貼進格子</span>
+              <span class="text-[11px] text-cocoaLight">也可用鍵盤輸入</span>
+            </div>
+            
+            <div id="numpad-container" class="grid grid-cols-3 gap-2.5">
+              <!-- JS 動態依據 4x4 / 6x6 / 9x9 生成數字按鈕 -->
+            </div>
+          </div>
+
+          <!-- AI 解題思考引導卡片 (選用功能，支援免 Key 預設模式) -->
+          <div class="bg-matchaLight/70 p-4 rounded-3xl border-2 border-matcha/40 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-cocoa flex items-center gap-1.5">
+                <i data-lucide="bot" class="w-4 h-4 text-matcha"></i> 卡關了嗎？問問 AI 繪本小老師
+              </span>
+              <button onclick="askAiCoach()" id="btn-ask-ai" class="px-3 py-1 rounded-xl bg-matcha text-white text-xs font-bold shadow-techo-sm hover:opacity-90 transition-opacity">
+                請教小老師
+              </button>
+            </div>
+            <p id="ai-coach-message" class="text-xs text-cocoa leading-relaxed bg-paper/80 p-2.5 rounded-xl border border-matcha/20">
+              點選棋盤上的任一格，再按「請教小老師」，我會用四年級聽得懂的方式引導你推理喔！
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 視圖 2：我的手帳本 (過關紀錄牆) ==================== -->
+    <section id="view-album" class="hidden space-y-6">
+      <div class="bg-paper rounded-3xl border-2 border-cocoa p-5 shadow-techo washi-tape washi-tape-green flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-black text-cocoa flex items-center gap-2">
+            <i data-lucide="book-heart" class="w-6 h-6 text-sakura"></i>
+            我的數獨過關手帳本
+          </h2>
+          <p class="text-xs text-cocoaLight mt-1">每一次動腦解題的努力，都貼在這裡做紀念！</p>
+        </div>
+        <button onclick="loadAlbumRecords()" class="px-4 py-2 rounded-xl bg-cream border-2 border-cocoa/20 text-xs font-bold text-cocoa hover:bg-mustardLight flex items-center gap-1.5 transition-colors">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> 重新整理手帳
+        </button>
+      </div>
+
+      <!-- 載入中狀態 -->
+      <div id="album-loading" class="hidden py-12 text-center space-y-3">
+        <div class="inline-block w-10 h-10 border-4 border-matcha border-t-transparent rounded-full animate-spin"></div>
+        <p class="text-sm font-bold text-cocoaLight">正在翻開手帳本頁面...</p>
+      </div>
+
+      <!-- 紀錄卡片網格 -->
+      <div id="album-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- JS 動態渲染過關紀錄卡片 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="py-4 text-center text-xs text-cocoaLight font-medium">
+    ✨ 專為四年級小朋友設計的數獨學習手帳 · 每天玩一題，邏輯力 UP！
+  </footer>
+
+  <!-- ======================================================================== -->
+  <!-- 自訂 Tailwind CSS 模態視窗區 (嚴格禁止使用原生 alert() / confirm())        -->
+  <!-- ======================================================================== -->
+
+  <!-- 1. 過關慶祝與儲存手帳模態視窗 -->
+  <div id="modal-victory" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa/50 backdrop-blur-xs p-4">
+    <div class="bg-paper w-full max-w-md rounded-3xl border-2 border-cocoa p-6 shadow-techo animate-pop max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="text-center space-y-1">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-mustardLight border-2 border-mustard text-3xl mb-1">
+          🎉
+        </div>
+        <h3 class="text-2xl font-black text-cocoa">太厲害了！挑戰成功！</h3>
+        <p id="victory-summary" class="text-xs font-bold text-matcha">難度：暖身 4×4 ｜ 花費時間：00:45</p>
+      </div>
+
+      <form id="victory-form" onsubmit="handleSaveRecord(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-cocoa mb-1">✏️ 小朋友暱稱</label>
+          <input type="text" id="input-nickname" required maxlength="15" placeholder="例如：四年二班 小丸子" class="w-full px-3.5 py-2 rounded-xl bg-cream border-2 border-cocoa/20 text-sm font-bold text-cocoa focus:outline-none focus:border-matcha">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-cocoa mb-1">💭 過關小感想</label>
+          <textarea id="input-note" rows="2" maxlength="80" placeholder="寫下今天解題的小秘訣或心情吧！" class="w-full px-3.5 py-2 rounded-xl bg-cream border-2 border-cocoa/20 text-sm text-cocoa focus:outline-none focus:border-matcha">今天靠自己找出關鍵數字，很有成就感！</textarea>
+        </div>
+
+        <!-- 圖片上傳區塊 (前端自動 Canvas 壓縮至 800px 以下) -->
+        <div class="p-3 rounded-2xl bg-cream border-2 border-dashed border-cocoa/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-cocoa flex items-center gap-1">
+              <i data-lucide="camera" class="w-4 h-4 text-sakura"></i> 貼一張紀念貼紙或手繪照片 (選填)
+            </label>
+            <label for="input-photo" class="cursor-pointer px-3 py-1 rounded-lg bg-sakura text-white text-xs font-bold hover:opacity-90">
+              選擇圖片
+            </label>
+            <input type="file" id="input-photo" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+          </div>
+          
+          <!-- 壓縮後預覽圖 -->
+          <div id="photo-preview-box" class="hidden relative pt-1">
+            <img id="photo-preview-img" src="" alt="預覽圖片" class="w-full h-36 object-contain rounded-xl bg-paper border border-cocoa/15">
+            <button type="button" onclick="clearSelectedPhoto()" class="absolute top-2 right-2 bg-cocoa text-white rounded-full p-1 hover:bg-sakura">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+            <p id="photo-compress-info" class="text-[11px] text-matcha font-bold mt-1 text-center"></p>
+          </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-2">
+          <button type="button" onclick="closeModal('modal-victory')" class="flex-1 py-2.5 rounded-xl border-2 border-cocoa/20 bg-cream text-sm font-bold text-cocoaLight hover:text-cocoa">
+            先不儲存
+          </button>
+          <button type="submit" id="btn-submit-record" class="flex-2 w-2/3 py-2.5 rounded-xl border-2 border-cocoa bg-matcha text-white text-sm font-black shadow-techo-sm hover:opacity-95 flex items-center justify-center gap-1.5">
+            <i data-lucide="save" class="w-4 h-4"></i> 貼進我的手帳本
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. 通用確認與訊息通知模態視窗 (取代原生 confirm 與 alert) -->
+  <div id="modal-dialog" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa/50 backdrop-blur-xs p-4">
+    <div class="bg-paper w-full max-w-sm rounded-3xl border-2 border-cocoa p-6 shadow-techo animate-pop text-center space-y-4">
+      <div id="dialog-icon" class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-mustardLight text-mustard mx-auto">
+        <i data-lucide="help-circle" class="w-7 h-7"></i>
+      </div>
+      <h3 id="dialog-title" class="text-lg font-black text-cocoa">提示訊息</h3>
+      <p id="dialog-message" class="text-sm text-cocoaLight leading-relaxed"></p>
+      <div id="dialog-actions" class="flex gap-2.5 pt-2">
+        <!-- 動態按鈕 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. AI 雙模式 API Key 設定模態視窗 -->
+  <div id="modal-ai-settings" class="fixed inset-0 z-50 hidden items-center justify-center bg-cocoa/50 backdrop-blur-xs p-4">
+    <div class="bg-paper w-full max-w-md rounded-3xl border-2 border-cocoa p-6 shadow-techo animate-pop space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-cocoa flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-mustard"></i> AI 繪本小老師設定
+        </h3>
+        <button onclick="closeModal('modal-ai-settings')" class="p-1 rounded-lg hover:bg-cream text-cocoaLight">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-matchaLight/70 border border-matcha/30 text-xs text-cocoa space-y-1">
+        <p class="font-bold text-matcha">🌟 預設模式 (Default - Canvas 免 Key)</p>
+        <p>若未輸入金鑰，系統將保持空字串，在 <strong>Gemini Canvas 預覽環境免 Key 直接測試</strong>；若部署於外部環境，可於下方填入自己的 Gemini API Key。</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-cocoa mb-1">🔑 自訂模式 (Custom) - Gemini API Key</label>
+        <input type="password" id="input-gemini-key" placeholder="選填：貼上 AIzaSy... 金鑰（留空則使用預設模式）" class="w-full px-3.5 py-2 rounded-xl bg-cream border-2 border-cocoa/20 text-sm text-cocoa focus:outline-none focus:border-mustard">
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="clearAiKey()" class="px-4 py-2 rounded-xl border-2 border-cocoa/20 bg-cream text-xs font-bold text-cocoaLight hover:text-sakura">
+          恢復預設免 Key
+        </button>
+        <button type="button" onclick="saveAiKey()" class="flex-1 py-2 rounded-xl border-2 border-cocoa bg-mustard text-white text-sm font-black shadow-techo-sm">
+          儲存設定
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================== -->
+  <!-- 前端核心邏輯與數獨演算法 (JavaScript)                                     -->
+  <!-- ======================================================================== -->
+  <script>
+    // 初始化 Lucide 圖示
+    lucide.createIcons();
+
+    // 全域遊戲狀態變數
+    let gridSize = 4;              // 4, 6, 或 9
+    let boxRows = 2;               // 宮格列數 (4x4->2, 6x6->2, 9x9->3)
+    let boxCols = 2;               // 宮格欄數 (4x4->2, 6x6->3, 9x9->3)
+    let solutionBoard = [];        // 完整解答盤面
+    let puzzleBoard = [];          // 初始題目盤面 (0 代表空格)
+    let userBoard = [];            // 玩家目前填入盤面
+    let notesBoard = [];           // 玩家草稿筆記盤面 (二維陣列存 Set)
+    let selectedCell = null;       // 目前選取的格子 { r, c }
+    let isNoteMode = false;        // 是否處於草稿筆記模式
+    let hintsUsed = 0;             // 使用提示次數
+    let elapsedSeconds = 0;        // 經過秒數
+    let timerInterval = null;      // 計時器 ID
+    let isGameWon = false;         // 是否已過關
+    let compressedPhotoBase64 = '';// 壓縮後的圖片 Base64
+
+    // AI 雙模式 API Key 狀態 (預設為空字串 ""，支援 Canvas 免 Key 直接測試)
+    const LOCAL_STORAGE_KEY = 'sudoku_techo_gemini_api_key';
+    let customGeminiApiKey = localStorage.getItem(LOCAL_STORAGE_KEY) || "";
+
+    // 頁面載入完成後啟動 4x4 暖身關卡
+    window.addEventListener('DOMContentLoaded', () => {
+      startNewGame(4);
+      setupKeyboardListener();
+    });
+
+    /* ------------------------------------------------------------------------
+       1. 數獨題目生成器 (回溯法生成完整解 + 適合四年級的挖空策略)
+       ------------------------------------------------------------------------ */
+    function startNewGame(size) {
+      gridSize = size;
+      if (size === 4) {
+        boxRows = 2; boxCols = 2;
+      } else if (size === 6) {
+        boxRows = 2; boxCols = 3;
+      } else {
+        boxRows = 3; boxCols = 3;
+      }
+
+      // 更新難度按鈕視覺狀態
+      document.querySelectorAll('.diff-btn').forEach(btn => {
+        btn.className = 'diff-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 border-cocoa/20 bg-cream text-cocoa hover:bg-mustardLight transition-transform active:translate-y-0.5';
+      });
+      const activeBtn = document.getElementById(`btn-diff-${size}`);
+      if (activeBtn) {
+        activeBtn.className = 'diff-btn px-3.5 py-1.5 rounded-xl text-sm font-bold border-2 border-cocoa bg-matcha text-white shadow-techo-sm transition-transform active:translate-y-0.5';
+      }
+
+      // 更新規則橫幅文字
+      const ruleText = document.getElementById('rule-text');
+      ruleText.textContent = `規則：每一橫排、每一直排、每個 ${boxRows}×${boxCols} 粗線框內，都要填入 1 到 ${size} 不重複的數字！`;
+
+      // 重置狀態
+      hintsUsed = 0;
+      elapsedSeconds = 0;
+      isGameWon = false;
+      selectedCell = null;
+      document.getElementById('hint-counter').textContent = '已使用提示：0 次';
+      document.getElementById('ai-coach-message').textContent = '點選棋盤上的任一格，再按「請教小老師」，我會用四年級聽得懂的方式引導你推理喔！';
+
+      // 生成合法數獨解答盤面
+      solutionBoard = generateFullSudoku(size, boxRows, boxCols);
+      
+      // 依據四年級適性難度決定挖空數量
+      const holesCount = size === 4 ? 6 : (size === 6 ? 14 : 32);
+      puzzleBoard = digHoles(solutionBoard, holesCount);
+
+      // 深拷貝至玩家盤面與初始化筆記盤面
+      userBoard = puzzleBoard.map(row => [...row]);
+      notesBoard = Array.from({ length: size }, () =>
+        Array.from({ length: size }, () => new Set())
+      );
+
+      // 啟動計時器
+      clearInterval(timerInterval);
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (!isGameWon) {
+          elapsedSeconds++;
+          updateTimerDisplay();
+        }
+      }, 1000);
+
+      renderNumpad();
+      renderBoard();
+    }
+
+    function generateFullSudoku(size, bRows, bCols) {
+      const board = Array.from({ length: size }, () => Array(size).fill(0));
+      
+      function isValid(r, c, num) {
+        for (let i = 0; i < size; i++) {
+          if (board[r][i] === num || board[i][c] === num) return false;
+        }
+        const startR = Math.floor(r / bRows) * bRows;
+        const startC = Math.floor(c / bCols) * bCols;
+        for (let i = 0; i < bRows; i++) {
+          for (let j = 0; j < bCols; j++) {
+            if (board[startR + i][startC + j] === num) return false;
+          }
+        }
+        return true;
+      }
+
+      function solve(idx) {
+        if (idx === size * size) return true;
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        
+        // 隨機打亂 1~size 順序以產生多樣化題目
+        const nums = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+        for (const num of nums) {
+          if (isValid(r, c, num)) {
+            board[r][c] = num;
+            if (solve(idx + 1)) return true;
+            board[r][c] = 0;
+          }
+        }
+        return false;
+      }
+
+      solve(0);
+      return board;
+    }
+
+    function digHoles(fullBoard, holes) {
+      const board = fullBoard.map(row => [...row]);
+      let removed = 0;
+      const positions = [];
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          positions.push([r, c]);
+        }
+      }
+      positions.sort(() => Math.random() - 0.5);
+
+      for (const [r, c] of positions) {
+        if (removed >= holes) break;
+        board[r][c] = 0;
+        removed++;
+      }
+      return board;
+    }
+
+    /* ------------------------------------------------------------------------
+       2. 渲染棋盤與數字鍵盤 UI
+       ------------------------------------------------------------------------ */
+    function renderBoard() {
+      const boardEl = document.getElementById('sudoku-board');
+      boardEl.className = `w-full aspect-square bg-cocoa border-2 border-cocoa rounded-xl overflow-hidden select-none sudoku-grid-${gridSize}`;
+      boardEl.innerHTML = '';
+
+      const selectedVal = selectedCell ? userBoard[selectedCell.r][selectedCell.c] : 0;
+
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          const isInitial = puzzleBoard[r][c] !== 0;
+          const val = userBoard[r][c];
+          const isSelected = selectedCell && selectedCell.r === r && selectedCell.c === c;
+          
+          // 判斷是否與選取格同行、同列或同宮格（輔助四年級視覺聚焦）
+          let isRelated = false;
+          if (selectedCell && !isSelected) {
+            const sameRow = selectedCell.r === r;
+            const sameCol = selectedCell.c === c;
+            const sameBox = Math.floor(selectedCell.r / boxRows) === Math.floor(r / boxRows) &&
+                            Math.floor(selectedCell.c / boxCols) === Math.floor(c / boxCols);
+            isRelated = sameRow || sameCol || sameBox;
+          }
+
+          // 判斷是否與目前選取格數字相同（方便檢查重複）
+          const isSameNumber = val !== 0 && selectedVal !== 0 && val === selectedVal && !isSelected;
+
+          // 判斷玩家填入的數字是否與正確答案衝突
+          const isWrong = !isInitial && val !== 0 && val !== solutionBoard[r][c];
+
+          // 計算宮格粗框線
+          const borderRight = (c + 1) % boxCols === 0 && c !== gridSize - 1 ? 'border-r-[3px] border-r-cocoa' : 'border-r border-r-cocoa/25';
+          const borderBottom = (r + 1) % boxRows === 0 && r !== gridSize - 1 ? 'border-b-[3px] border-b-cocoa' : 'border-b border-b-cocoa/25';
+
+          // 背景色決定
+          let bgClass = isInitial ? 'bg-cream' : 'bg-paper';
+          if (isSelected) bgClass = 'bg-mustardLight ring-2 ring-inset ring-mustard';
+          else if (isWrong) bgClass = 'bg-sakuraLight';
+          else if (isSameNumber) bgClass = 'bg-matchaLight';
+          else if (isRelated) bgClass = 'bg-mustardLight/35';
+
+          // 文字顏色與大小
+          const fontSizeClass = gridSize === 4 ? 'text-2xl sm:text-3xl' : (gridSize === 6 ? 'text-xl sm:text-2xl' : 'text-lg sm:text-xl');
+          let textColorClass = isInitial ? 'text-cocoa font-black' : 'text-skyNote font-bold';
+          if (isWrong) textColorClass = 'text-sakura font-black';
+
+          const cellDiv = document.createElement('div');
+          cellDiv.className = `relative flex items-center justify-center cursor-pointer transition-colors ${bgClass} ${borderRight} ${borderBottom}`;
+          cellDiv.onclick = () => selectCell(r, c);
+
+          if (val !== 0) {
+            const span = document.createElement('span');
+            span.className = `${fontSizeClass} ${textColorClass}`;
+            span.textContent = val;
+            cellDiv.appendChild(span);
+          } else if (notesBoard[r][c].size > 0) {
+            // 渲染草稿筆記小數字
+            const noteGrid = document.createElement('div');
+            noteGrid.className = `grid ${gridSize <= 4 ? 'grid-cols-2' : 'grid-cols-3'} w-full h-full p-0.5 place-items-center`;
+            for (let n = 1; n <= gridSize; n++) {
+              const nSpan = document.createElement('span');
+              nSpan.className = 'text-[9px] sm:text-[10px] leading-none font-bold text-cocoaLight';
+              nSpan.textContent = notesBoard[r][c].has(n) ? n : '';
+              noteGrid.appendChild(nSpan);
+            }
+            cellDiv.appendChild(noteGrid);
+          }
+
+          boardEl.appendChild(cellDiv);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      const container = document.getElementById('numpad-container');
+      container.innerHTML = '';
+      container.className = gridSize === 4 ? 'grid grid-cols-4 gap-2.5' : 'grid grid-cols-3 gap-2.5';
+
+      for (let num = 1; num <= gridSize; num++) {
+        // 計算該數字在盤面上已正確填入幾個
+        let count = 0;
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (userBoard[r][c] === num && userBoard[r][c] === solutionBoard[r][c]) {
+              count++;
+            }
+          }
+        }
+        const isCompleted = count >= gridSize;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => inputNumber(num);
+        btn.className = isCompleted
+          ? 'py-2.5 rounded-2xl border-2 border-matcha/30 bg-matchaLight/50 text-matcha/50 font-black text-lg cursor-default'
+          : 'py-2.5 rounded-2xl border-2 border-cocoa bg-cream hover:bg-mustardLight active:translate-y-0.5 text-cocoa font-black text-lg shadow-techo-sm transition-all';
+        btn.textContent = num;
+        container.appendChild(btn);
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       3. 玩家互動操作 (選格、填數、草稿筆記、提示、勝利檢查)
+       ------------------------------------------------------------------------ */
+    function selectCell(r, c) {
+      selectedCell = { r, c };
+      renderBoard();
+    }
+
+    function toggleNoteMode() {
+      isNoteMode = !isNoteMode;
+      const btn = document.getElementById('btn-note-mode');
+      const badge = document.getElementById('note-status-badge');
+      if (isNoteMode) {
+        btn.classList.add('border-skyNote', 'bg-skyNote/15');
+        btn.classList.remove('border-cocoa/20', 'bg-cream');
+        badge.textContent = '開啟中';
+        badge.className = 'text-[10px] px-1.5 rounded bg-skyNote text-white mt-0.5';
+      } else {
+        btn.classList.remove('border-skyNote', 'bg-skyNote/15');
+        btn.classList.add('border-cocoa/20', 'bg-cream');
+        badge.textContent = '關閉';
+        badge.className = 'text-[10px] px-1.5 rounded bg-cocoa/10 text-cocoaLight mt-0.5';
+      }
+    }
+
+    function inputNumber(num) {
+      if (isGameWon) return;
+      if (!selectedCell) {
+        showToastDialog('請先選一個格子', '先用手指或滑鼠點選棋盤上想要填寫的空格喔！');
+        return;
+      }
+
+      const { r, c } = selectedCell;
+      // 題目預設數字不可修改
+      if (puzzleBoard[r][c] !== 0) return;
+
+      if (isNoteMode) {
+        // 草稿筆記模式：切換小數字
+        userBoard[r][c] = 0;
+        if (notesBoard[r][c].has(num)) {
+          notesBoard[r][c].delete(num);
+        } else {
+          notesBoard[r][c].add(num);
+        }
+      } else {
+        // 正式填入數字
+        userBoard[r][c] = num;
+        notesBoard[r][c].clear();
+        
+        // 若填對了，自動清除同行/同列/同宮格的該數字草稿筆記
+        if (num === solutionBoard[r][c]) {
+          clearRelatedNotes(r, c, num);
+        }
+      }
+
+      renderBoard();
+      renderNumpad();
+      checkWinCondition();
+    }
+
+    function clearRelatedNotes(row, col, num) {
+      for (let i = 0; i < gridSize; i++) {
+        notesBoard[row][i].delete(num);
+        notesBoard[i][col].delete(num);
+      }
+      const startR = Math.floor(row / boxRows) * boxRows;
+      const startC = Math.floor(col / boxCols) * boxCols;
+      for (let i = 0; i < boxRows; i++) {
+        for (let j = 0; j < boxCols; j++) {
+          notesBoard[startR + i][startC + j].delete(num);
+        }
+      }
+    }
+
+    function eraseCell() {
+      if (!selectedCell || isGameWon) return;
+      const { r, c } = selectedCell;
+      if (puzzleBoard[r][c] !== 0) return;
+      userBoard[r][c] = 0;
+      notesBoard[r][c].clear();
+      renderBoard();
+      renderNumpad();
+    }
+
+    function giveSmartHint() {
+      if (isGameWon) return;
+      
+      // 優先提示目前選取的空格或填錯的格子；若無則尋找第一個空格
+      let target = null;
+      if (selectedCell && userBoard[selectedCell.r][selectedCell.c] !== solutionBoard[selectedCell.r][selectedCell.c]) {
+        target = selectedCell;
+      } else {
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (userBoard[r][c] !== solutionBoard[r][c]) {
+              target = { r, c };
+              break;
+            }
+          }
+          if (target) break;
+        }
+      }
+
+      if (!target) return;
+
+      const { r, c } = target;
+      const correctNum = solutionBoard[r][c];
+      userBoard[r][c] = correctNum;
+      notesBoard[r][c].clear();
+      clearRelatedNotes(r, c, correctNum);
+      selectedCell = { r, c };
+      
+      hintsUsed++;
+      document.getElementById('hint-counter').textContent = `已使用提示：${hintsUsed} 次`;
+
+      // 提供四年級友善的推理解說
+      document.getElementById('ai-coach-message').textContent =
+        `🌟 小幫手提示：看第 ${r + 1} 橫排和第 ${c + 1} 直排，把已經出現過的數字排除掉後，這一格就只能填「${correctNum}」囉！`;
+
+      renderBoard();
+      renderNumpad();
+      checkWinCondition();
+    }
+
+    function checkWinCondition() {
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (userBoard[r][c] !== solutionBoard[r][c]) return;
+        }
+      }
+
+      // 全部正確！觸發勝利
+      isGameWon = true;
+      clearInterval(timerInterval);
+
+      const diffLabel = gridSize === 4 ? '暖身 4×4' : (gridSize === 6 ? '進階 6×6' : '挑戰 9×9');
+      const timeText = formatSeconds(elapsedSeconds);
+      document.getElementById('victory-summary').textContent = `難度：${diffLabel} ｜ 花費時間：${timeText} ｜ 提示：${hintsUsed} 次`;
+      
+      clearSelectedPhoto();
+      openModal('modal-victory');
+    }
+
+    function setupKeyboardListener() {
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('view-play').classList.contains('hidden')) return;
+        if (!document.getElementById('modal-victory').classList.contains('hidden')) return;
+
+        const key = e.key;
+        if (key >= '1' && key <= String(gridSize)) {
+          inputNumber(Number(key));
+        } else if (key === 'Backspace' || key === 'Delete') {
+          eraseCell();
+        } else if (selectedCell) {
+          let { r, c } = selectedCell;
+          if (key === 'ArrowUp') r = Math.max(0, r - 1);
+          if (key === 'ArrowDown') r = Math.min(gridSize - 1, r + 1);
+          if (key === 'ArrowLeft') c = Math.max(0, c - 1);
+          if (key === 'ArrowRight') c = Math.min(gridSize - 1, c + 1);
+          selectCell(r, c);
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------------------
+       4. 圖片前端 Canvas 等比例壓縮 (最大寬度 800px)
+       ------------------------------------------------------------------------ */
+    function handleImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+
+          // 等比例縮放至最大寬度 800px 以下
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // 輸出為 JPEG 格式，品質 0.82 兼顧畫質與傳輸速度
+          compressedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.82);
+
+          document.getElementById('photo-preview-img').src = compressedPhotoBase64;
+          document.getElementById('photo-preview-box').classList.remove('hidden');
+          document.getElementById('photo-compress-info').textContent = `✨ 已自動調整為手帳貼紙尺寸 (${width}×${height}px)`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedPhoto() {
+      compressedPhotoBase64 = '';
+      document.getElementById('input-photo').value = '';
+      document.getElementById('photo-preview-box').classList.add('hidden');
+      document.getElementById('photo-preview-img').src = '';
+    }
+
+    /* ------------------------------------------------------------------------
+       5. GAS 後端通訊 (google.script.run) - 儲存紀錄與讀取手帳本
+       ------------------------------------------------------------------------ */
+    function handleSaveRecord(event) {
+      event.preventDefault();
+      const submitBtn = document.getElementById('btn-submit-record');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> 正在貼入手帳...`;
+
+      const diffLabel = gridSize === 4 ? '暖身 4×4' : (gridSize === 6 ? '進階 6×6' : '挑戰 9×9');
+      const payload = {
+        nickname: document.getElementById('input-nickname').value,
+        difficulty: diffLabel,
+        elapsedSeconds: elapsedSeconds,
+        hintsUsed: hintsUsed,
+        note: document.getElementById('input-note').value,
+        imageBase64: compressedPhotoBase64
+      };
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> 貼進我的手帳本`;
+          lucide.createIcons();
+
+          if (res && res.success) {
+            closeModal('modal-victory');
+            switchView('album');
+          } else {
+            showToastDialog('儲存遇到小問題', res ? res.message : '無法連線至試算表');
+          }
+        })
+        .withFailureHandler((err) => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> 貼進我的手帳本`;
+          lucide.createIcons();
+          showToastDialog('發生錯誤', err.message || '傳送資料時發生異常');
+        })
+        .saveSudokuRecord(payload);
+    }
+
+    function loadAlbumRecords() {
+      const loadingEl = document.getElementById('album-loading');
+      const gridEl = document.getElementById('album-grid');
+      
+      loadingEl.classList.remove('hidden');
+      gridEl.innerHTML = '';
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          loadingEl.classList.add('hidden');
+          if (!res || !res.success) {
+            gridEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-sakura font-bold">讀取手帳紀錄失敗，請稍後再試！</div>`;
+            return;
+          }
+
+          if (res.records.length === 0) {
+            gridEl.innerHTML = `
+              <div class="col-span-full bg-paper rounded-3xl border-2 border-dashed border-cocoa/30 p-10 text-center space-y-3">
+                <div class="text-4xl">📔</div>
+                <h3 class="text-base font-black text-cocoa">手帳本目前還是空白的喔！</h3>
+                <p class="text-xs text-cocoaLight">快去完成第一題數獨挑戰，把你的過關貼紙貼在這裡吧！</p>
+                <button onclick="switchView('play')" class="px-4 py-2 rounded-xl bg-matcha text-white text-xs font-bold shadow-techo-sm">
+                  立刻去挑戰
+                </button>
+              </div>
+            `;
+            return;
+          }
+
+          res.records.forEach(rec => {
+            // 嚴格遵守縮圖網址拼接規範：https://drive.google.com/thumbnail?id=檔案ID
+            const hasPhoto = rec.fileId && rec.fileId.trim() !== '';
+            const thumbnailUrl = hasPhoto ? `https://drive.google.com/thumbnail?id=${rec.fileId.trim()}` : '';
+
+            const card = document.createElement('div');
+            card.className = 'bg-paper rounded-3xl border-2 border-cocoa p-5 shadow-techo flex flex-col justify-between space-y-3 relative';
+            card.innerHTML = `
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-matchaLight text-matcha border border-matcha/30 text-xs font-black">
+                    ${escapeHtml(rec.difficulty)}
+                  </span>
+                  <span class="text-[11px] font-mono text-cocoaLight">${escapeHtml(rec.time)}</span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-full bg-mustardLight border border-mustard flex items-center justify-center font-black text-sm text-cocoa">
+                    🏅
+                  </div>
+                  <div>
+                    <h4 class="font-black text-base text-cocoa">${escapeHtml(rec.nickname)}</h4>
+                    <p class="text-[11px] text-cocoaLight">
+                      耗時 <strong class="text-cocoa">${formatSeconds(rec.elapsedSeconds)}</strong> · 使用提示 ${rec.hintsUsed} 次
+                    </p>
+                  </div>
+                </div>
+
+                <div class="bg-cream p-3 rounded-2xl border border-cocoa/10 text-xs text-cocoa leading-relaxed">
+                  「${escapeHtml(rec.note)}」
+                </div>
+
+                ${hasPhoto ? `
+                  <div class="pt-1">
+                    <div class="p-2 bg-white rounded-2xl border border-cocoa/15 shadow-sticker">
+                      <img src="${thumbnailUrl}" alt="過關紀念貼紙" loading="lazy" class="w-full h-44 object-contain rounded-xl bg-cream/50">
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="pt-2 border-t border-cocoa/10 flex items-center justify-between text-[10px] text-cocoaLight font-mono">
+                <span>編號：${escapeHtml(rec.recordId)}</span>
+                <span>✨ 數獨認證章</span>
+              </div>
+            `;
+            gridEl.appendChild(card);
+          });
+        })
+        .withFailureHandler((err) => {
+          loadingEl.classList.add('hidden');
+          gridEl.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-sakura font-bold">讀取錯誤：${escapeHtml(err.message)}</div>`;
+        })
+        .getSudokuRecords();
+    }
+
+    /* ------------------------------------------------------------------------
+       6. AI 繪本小老師雙模式功能 (支援預設空字串免 Key 與自訂 Key)
+       ------------------------------------------------------------------------ */
+    function openAiSettingsModal() {
+      document.getElementById('input-gemini-key').value = customGeminiApiKey;
+      openModal('modal-ai-settings');
+    }
+
+    function saveAiKey() {
+      const val = document.getElementById('input-gemini-key').value.trim();
+      customGeminiApiKey = val;
+      if (val) {
+        localStorage.setItem(LOCAL_STORAGE_KEY, val);
+      } else {
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
+      }
+      closeModal('modal-ai-settings');
+      showToastDialog('設定已儲存', val ? '已切換為「自訂 API Key 模式」！' : '已切換為「預設免 Key 模式」！');
+    }
+
+    function clearAiKey() {
+      customGeminiApiKey = "";
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      document.getElementById('input-gemini-key').value = "";
+      closeModal('modal-ai-settings');
+      showToastDialog('已恢復預設模式', '目前使用預設免 Key 模式，在 Gemini Canvas 環境可直接測試！');
+    }
+
+    async function askAiCoach() {
+      if (!selectedCell) {
+        showToastDialog('請先選一格喔！', '請先在棋盤上點選你想請教小老師的格子，我才知道要幫你看哪一格喔！');
+        return;
+      }
+
+      const { r, c } = selectedCell;
+      if (puzzleBoard[r][c] !== 0) {
+        document.getElementById('ai-coach-message').textContent = `這一格已經有題目給的數字「${puzzleBoard[r][c]}」囉，請點選其他空白的格子問我吧！`;
+        return;
+      }
+
+      const btn = document.getElementById('btn-ask-ai');
+      const msgBox = document.getElementById('ai-coach-message');
+      btn.disabled = true;
+      btn.textContent = '思考中...';
+      msgBox.textContent = '繪本小老師正在幫你觀察這一橫排和直排的數字線索...';
+
+      // 整理該格所在行、列、宮格已出現的數字，協助本地或 AI 推理
+      const usedNums = new Set();
+      for (let i = 0; i < gridSize; i++) {
+        if (userBoard[r][i] !== 0) usedNums.add(userBoard[r][i]);
+        if (userBoard[i][c] !== 0) usedNums.add(userBoard[i][c]);
+      }
+      const startR = Math.floor(r / boxRows) * boxRows;
+      const startC = Math.floor(c / boxCols) * boxCols;
+      for (let i = 0; i < boxRows; i++) {
+        for (let j = 0; j < boxCols; j++) {
+          if (userBoard[startR + i][startC + j] !== 0) {
+            usedNums.add(userBoard[startR + i][startC + j]);
+          }
+        }
+      }
+
+      const candidates = [];
+      for (let n = 1; n <= gridSize; n++) {
+        if (!usedNums.has(n)) candidates.push(n);
+      }
+
+      // 建構提示詞 (不阻擋空字串 API Key)
+      const apiKey = customGeminiApiKey || "";
+      const prompt = `你是一位溫柔的國小四年級數學繪本老師。學生正在玩 ${gridSize}x${gridSize} 數獨，目前選取第 ${r + 1} 列、第 ${c + 1} 欄的格子。同行、同列與同宮格已經出現了這些數字：[${Array.from(usedNums).join(', ')}]。請用繁體中文、不超過60字、鼓勵的語氣，引導學生自己推算出候選數字 [${candidates.join(', ')}]，不要直接說出唯一答案。`;
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }]
+          })
+        });
+
+        if (!response.ok) throw new Error('API 回應異常');
+        const data = await response.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (reply) {
+          msgBox.textContent = `🧸 小老師說：${reply.trim()}`;
+        } else {
+          throw new Error('無有效回應內容');
+        }
+      } catch (e) {
+        // 若在未設定外部 Key 且非 Canvas 預覽環境時，優雅降級為內建四年級邏輯引導引擎
+        const usedList = usedNums.size > 0 ? Array.from(usedNums).sort().join('、') : '無';
+        const candList = candidates.join(' 或 ');
+        msgBox.textContent = `🧸 小老師觀察筆記：第 ${r + 1} 橫排、第 ${c + 1} 直排跟這一區裡，已經有「${usedList}」了，所以這格只可能是【${candList}】喔！`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '請教小老師';
+      }
+    }
+
+    /* ------------------------------------------------------------------------
+       7. 視圖切換與自訂模態視窗輔助函式
+       ------------------------------------------------------------------------ */
+    function switchView(viewName) {
+      const playSec = document.getElementById('view-play');
+      const albumSec = document.getElementById('view-album');
+      const tabPlay = document.getElementById('tab-play');
+      const tabAlbum = document.getElementById('tab-album');
+
+      if (viewName === 'play') {
+        playSec.classList.remove('hidden');
+        albumSec.classList.add('hidden');
+        tabPlay.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all bg-cocoa text-paper shadow-sm';
+        tabAlbum.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all text-cocoaLight hover:text-cocoa';
+      } else {
+        playSec.classList.add('hidden');
+        albumSec.classList.remove('hidden');
+        tabAlbum.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all bg-cocoa text-paper shadow-sm';
+        tabPlay.className = 'px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-1.5 transition-all text-cocoaLight hover:text-cocoa';
+        loadAlbumRecords();
+      }
+    }
+
+    function confirmRestartGame() {
+      const dialogTitle = document.getElementById('dialog-title');
+      const dialogMsg = document.getElementById('dialog-message');
+      const dialogActions = document.getElementById('dialog-actions');
+
+      dialogTitle.textContent = '確定要換一題嗎？';
+      dialogMsg.textContent = '現在正在挑戰的進度會重新開始喔！';
+      dialogActions.innerHTML = `
+        <button onclick="closeModal('modal-dialog')" class="flex-1 py-2 rounded-xl border-2 border-cocoa/20 bg-cream text-xs font-bold text-cocoaLight">繼續這題</button>
+        <button onclick="closeModal('modal-dialog'); startNewGame(gridSize);" class="flex-1 py-2 rounded-xl border-2 border-cocoa bg-sakura text-white text-xs font-black shadow-techo-sm">換新題目</button>
+      `;
+      openModal('modal-dialog');
+    }
+
+    function showToastDialog(title, message) {
+      document.getElementById('dialog-title').textContent = title;
+      document.getElementById('dialog-message').textContent = message;
+      document.getElementById('dialog-actions').innerHTML = `
+        <button onclick="closeModal('modal-dialog')" class="w-full py-2 rounded-xl border-2 border-cocoa bg-mustard text-white text-xs font-black shadow-techo-sm">我知道了</button>
+      `;
+      openModal('modal-dialog');
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatSeconds(elapsedSeconds);
+    }
+
+    function formatSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
